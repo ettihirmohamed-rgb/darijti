@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b47c9">
 <title>Darijti</title>
-<meta name="claude:search" content="Jeu en français pour apprendre la darija marocaine : 43 thèmes, 958 mots, explosions, bulles, mémoire et mots qui tombent, révision espacée, cadeaux et statuts, enregistrement de sa propre voix et discussion en darija avec Claude. Pour enfants et adultes.">
+<meta name="claude:search" content="Jeu en français pour apprendre la darija marocaine : 73 thèmes, 1250 mots, explosions, bulles, mémoire et mots qui tombent, révision espacée, cadeaux et statuts, enregistrement de sa propre voix et discussion en darija avec Claude. Pour enfants et adultes.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#eef6f5;--card:#fff;--ink:#14263d;--blue:#2b47c9;--ok:#0b7a5e;--no:#c02652;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -112,6 +112,36 @@ const G=[
 ["Amitié et sentiments","💛","#a4503a","Kanbghik|Je t’aime|كنبغيك;Twe7echtek|Tu m’as manqué|توحشتك;S7oubiya|Amitié|صحوبية;Ti9a|Confiance|تيقة;Fer7a|Joie|فرحة;7echouma|Honte|حشومة;Khouf|Peur|خوف;D7ka|Rire, sourire|ضحكة;Dmou3|Larmes|دموع;Sme7t lik|Je te pardonne|سمحت ليك;Ana m3ak|Je suis avec toi|أنا معاك;Ma tkhafch|N’aie pas peur|ما تخافش"],
 ["Travail et bureau","💼","#4b5563","Biro|Bureau|بيرو;Charika|Entreprise|شركة;Patron|Patron|باطرون;Khellassa|Salaire|خلاص;Ijtima3|Réunion|اجتماع;Maw3id|Rendez-vous|موعد;Imayl|E-mail|إيميل;Wra9|Papiers|وراق;Khddam|Employé|خدام;Ra7a|Pause, repos|راحة"],
 ["Mots religieux","🕌","#4b6b3c","Llah|Dieu|الله;Nabi|Prophète|النبي;Salat|Prière|الصلاة;Lqur’an|Coran|القرآن;Dou3a|Invocation|دعاء;Tesbiha|Chapelet|تسبيحة;Hadith|Hadith|حديث;Lmelaika|Anges|الملائكة;Jenna|Paradis|الجنة;Nar|Enfer|النار;Sadaqa|Aumône|صدقة;Lmektoub|Destin|المكتوب;Tawba|Repentir|توبة;L7ajj|Pèlerinage|الحج;Imam|Imam|إمام;Lmou2edhin|Muezzin|المؤذن;Rahma|Miséricorde|الرحمة;Lwodou|Ablutions|الوضوء;Ghfer lia|Pardonne-moi|غفر ليا"],
+["Plats marocains","🥘","#9c3d1f","Bastila|Pastilla au poulet|بسطيلة;Mechoui|Agneau grillé|مشوي;Rfissa|Plat de poulet et lentilles|رفيسة;Tanjia|Viande cuite lentement en jarre|طنجية;Briouat|Briouates fourrées|بريوات;Kefta|Boulettes de viande|كفتة;Kbab|Brochettes|كباب;Mrouzia|Agneau aux raisins secs|مروزية;Kalia|Viande confite|كاليا;Tcharmoula|Marinade épicée|الشرمولة;Harcha|Galette de semoule|حرشة;Khobz tabouna|Pain de four traditionnel|خبز التابونة;Maqroud|Gâteau aux dattes|المقروض"],
+["Boissons","🥛","#2a7f9e","Lben|Lait fermenté|لبن;Chrab|Boisson|شراب;Limonada|Limonade|ليموناضة;Atay b na3na3|Thé à la menthe|أتاي بالنعناع;Nescafé|Café instantané|نسكافي"],
+["Fruits et légumes","🍓","#c2185b","Fraise|Fraise|فريز;Ananas|Ananas|أناناس;Manga|Mangue|مانڭا;Kiwi|Kiwi|كيوي;Sbanikh|Épinards|سبانخ;Khess|Laitue|خس;Qrnbit|Chou-fleur|قرنبيط"],
+["Mariage et cérémonies","💍","#b5476d","Khotba|Fiançailles|خطبة;Sdaq|Dot|صداق;Zefaf|Grand mariage|زفاف;Chahed|Témoin|شاهد;Mbrouk l3ers|Félicitations pour le mariage|مبروك العرس"],
+["Pronoms et petits mots","🔗","#4f6d8f","Ana|Je, moi|أنا;Nta|Tu (à un homme)|نتا;Nti|Tu (à une femme)|نتي;Howa|Il|هو;Hiya|Elle|هي;Ahna|Nous|احنا;Ntouma|Vous|نتوما;Houma|Ils, elles|هوما;F|Dans, en|ف;M3a|Avec|معا;Mn|De, depuis|من;3la|Sur|على;Wla|Ou|ولا;Mazal|Encore, toujours|مازال"],
+["Oiseaux et insectes","🐦","#3f7f5f","Tir|Oiseau|طير;Ghorab|Corbeau|غراب;Nser|Aigle|نسر;Jrad|Sauterelle|جراد"],
+["Pâtisseries et pains","🥐","#b87333","Ghriba|Gâteau sec au beurre|غريبة;Kaab l3ghzal|Cornes de gazelle|كعب الغزال;Fekkas|Biscuit à l’anis|فكاس;Rghayef|Crêpes épaisses|رغايف;Mhancha|Gâteau en spirale|المحنشة;Sfouf|Gâteau au curcuma|صفوف;Mlaoui|Crêpe roulée|ملوي;Khobz dar|Pain maison|خبز الدار"],
+["Vie pratique","📄","#516b7a","Tawqi3|Signature|توقيع;Hsab|Compte|حساب;Bitaqa|Carte|بطاقة;Chahada|Certificat|شهادة;Bitaqat lhoiya|Carte d’identité|بطاقة الهوية"],
+["Soins et beauté","💄","#c75b8a","Champ|Shampoing|شامبو;Zit lcha3r|Huile pour les cheveux|زيت الشعر;Kehla|Khôl|الكحلة;Dhan|Crème, pommade|دهن"],
+["Meubles et bricolage","🔨","#7a6a4f","Msmar|Clou|مسمار;Mtrqa|Marteau|مطرقة;Ssofa|Canapé|صوفا"],
+["Anniversaires et fêtes","🎂","#d4487a","3id lmilad|Anniversaire|عيد الميلاد;Zerda|Dessert au safran|زردة;Mloukhiya|Plat de corète|ملوخية"],
+["Villes et régions","🏙️","#2f5d8c","Rabat|Rabat|الرباط;Dar lbida|Casablanca|الدار البيضاء;Fas|Fès|فاس;Marrakech|Marrakech|مراكش;Tanja|Tanger|طنجة;Agadir|Agadir|أكادير;Mkns|Meknès|مكناس;Chefchaouen|Chefchaouen|شفشاون;Tetouan|Tétouan|تطوان;Essaouira|Essaouira|الصويرة;Ourzazat|Ouarzazate|ورزازات"],
+["Montagne et plantes","🏔️","#4d7c3a","Lattas|Atlas|الأطلس;Nbta|Plante|نبتة;Chih|Armoise|شيح;Zaatar|Thym|زعتر"],
+["Vents et climat","🌬️","#5b7fa3","Ghbar|Poussière|غبار;Chergui|Vent chaud de l’est|الشرقي;Gharbi|Vent d’ouest|الغربي;Chmal|Vent du nord|الشمال"],
+["Sentiments profonds","💭","#8e5a9b","Amal|Espoir|الأمل;Ghorba|Nostalgie, éloignement|الغربة;Ghadb|Colère|الغضب;Tmenni|Souhaiter|تمني;7anin|Nostalgie, désir|حنين"],
+["Grammaire essentielle","📝","#3e6a8a","Mochkil|Problème|مشكل;Ma...ch|Ne... pas|ما...ش;Ghadi|Futur (je vais)|غادي;Kayn|Il y a|كاين;Mnin|D’où|منين;Wach|Est-ce que ?|واش"],
+["Matières scolaires","📚","#2e7d6b","Riyadiyat|Mathématiques|الرياضيات;Fizyak|Physique|الفيزياء;Tarikh|Histoire|التاريخ;Jaghrafya|Géographie|الجغرافيا;Lughat l3arabiya|Langue arabe|اللغة العربية;Lughat lfransiya|Langue française|اللغة الفرنسية;Tarbiya lislamiya|Éducation islamique|التربية الإسلامية;Lmotala3a|Lecture|المطالعة"],
+["Se présenter","👋","#2f7d8c","Sinn|Âge|السن;Jnsiya|Nationalité|الجنسية;Mghribi|Marocain|مغربي;Mghribiya|Marocaine|مغربية;Fransawi|Français|فرنساوي;Ana 3andi|J’ai (âge)|عندي;Kansken f|J’habite à|كنسكن ف;Mn fin nta?|D’où viens-tu ?|من فين نتا؟"],
+["Logement et immobilier","🏢","#5d6d7e","Kra|Loyer|كراء;Chqqa|Appartement|شقة;Tabaqa|Étage|طابق;Bnaya|Immeuble|بناية;Dar lkra|Maison louée|دار الكرا;Sakan|Habiter|سكن"],
+["Administration et services publics","🏛️","#6b5b95","Idara|Administration|إدارة;Talab|Demande|طلب;Chbak|Guichet|شباك;Mwazaf|Fonctionnaire|موظف;Istimara|Formulaire|استمارة;Sijil|Registre|سجل"],
+["Vacances et loisirs","🏕️","#3d8b5a","Tkhyim|Camping|تخييم;Rahla|Randonnée|رحلة;Hajz|Réservation|حجز;Ssiyaha|Tourisme|سياحة"],
+["Verbes au passé et au futur","⏳","#7d5ba6","Klit|J’ai mangé|كليت;Shrbt|J’ai bu|شربت;Shftt|J’ai vu|شفت;Mshit|Je suis allé|مشيت;Jit|Je suis venu|جيت;Ghadi nakol|Je vais manger|غادي ناكل;Ghadi nmchi|Je vais aller|غادي نمشي;Ghadi ndir|Je vais faire|غادي ندير"],
+["Pronoms possessifs","🧩","#8a6d3b","Dyali|Mon, ma, mes|ديالي;Dyalek|Ton, ta, tes|ديالك;Dyalu|Son, sa (à lui)|ديالو;Dyalha|Son, sa (à elle)|ديالها;Dyalna|Notre, nos|ديالنا;Dyalkom|Votre, vos|ديالكم;Dyalhom|Leur, leurs|ديالهم;Dyal|De (possession)|ديال"],
+["Instruments et danses","🥁","#a0522d","Dfouf|Percussions sur cadre|دفوف;Derbouka|Derbouka|دربوكة;Zmar|Hautbois amazigh|زمار;Rqs|Danse|رقص;Ahidous|Danse amazighe|أحيدوس"],
+["Sport avancé","🏅","#1e6f5c","Sprint|Sprint|سبرنت;Mosabaqa|Compétition|مسابقة;Haris|Gardien de but|حارس;Bisin|Piscine|بيسين"],
+["Internet et réseaux sociaux","📲","#3a5ba0","Facebook|Facebook|فيسبوك;YouTube|YouTube|يوتيوب;Instagram|Instagram|انستغرام;Safha|Page|صفحة;Tlhmmel|Télécharger|تحميل;Kelma s9ra|Mot de passe|كلمة السر"],
+["Électroménager et ustensiles","🧹","#708090","Mkina d sebben|Machine à laver|مكينة د الصبن;Mikro|Micro-ondes|ميكرو;Ghlaya|Bouilloire|غلاية;Mrouha|Ventilateur|مروحة;Aspirateur|Aspirateur|مكنسة كهربائية"],
+["Poissons et fruits de mer","🐟","#1f8fb4","Sardina|Sardine|سردين;Ghamba|Crevette|قمبري;Kalmar|Calmar|كلامار"],
+["Monuments du Maroc","🕌","#9b7b4a","Kasba|Kasbah|قصبة;Koutoubia|Koutoubia|الكتبية;Bab lmansour|Porte de Mansour|باب المنصور;Tour Hassan|Tour Hassan|صومعة حسان;Dar lmakhzen|Palais royal|دار المخزن"],
+["Cinéma et spectacles","🎬","#4a4a4a","Tadkira|Billet de spectacle|تذكرة;Mamthel|Acteur|ممثل;Mokhrej|Réalisateur|مخرج"],
 ["Discussion","💬","#3b3f8f","Smiti|Je m’appelle|سميتي;Chnou?|Quoi ?|شنو؟;3lach?|Pourquoi ?|علاش؟;Kifach?|Comment ?|كيفاش؟;Imta?|Quand ?|إمتى؟;Chkoun?|Qui ?|شكون؟;7it|Parce que|حيت;Walakin|Mais|ولكن;Ma fhemtch|Je n’ai pas compris|ما فهمتش;3awed|Répète|عاود;Bchwiya|Doucement|بشوية;Kanhder|Je parle|كنهضر"]
 ].map(g=>[g[0],g[1],g[2],g[3].split(";").map(s=>s.split("|"))]);
 const MORE={
@@ -159,6 +189,32 @@ const MORE5={
 "Au café et restaurant":"Chno kayn?|Qu’y a-t-il ?|شنو كاين؟;Jib liya atay|Apporte-moi un thé|جيب ليا أتاي;Bsse7a w ra7a|Bon appétit|بالصحة و الراحة;Chbe3t|Je n’ai plus faim|شبعت"
 };
 G.forEach(g=>{if(MORE5[g[0]])g[3].push(...MORE5[g[0]].split(";").map(s=>s.split("|")))});
+const MORE6={
+"École":"Madad|Encre|مداد;Lwe7|Planchette d’écriture|لوح;Tabachir|Craie|طباشير;M9ess|Ciseaux|مقص;Lessa9|Colle|لصاق;Ghayeb|Absent|غايب;7ader|Présent|حاضر;Njem7|Il a réussi|نجح;Sqet|Il a échoué|سقط;Kanfhem|Je comprends|كنفهم",
+"Nombres":"Sifr|Zéro|صفر;Lowwel|Le premier|اللول;Tani|Deuxième|تاني;Talet|Troisième|تالت;Lekher|Le dernier|اللخر;Nos|Moitié|نص;Zouj d lmerrat|Deux fois|جوج د المرات",
+"Grands nombres":"Wa7ed w 3echrin|Vingt et un|واحد و عشرين;Khamsa w tlatin|Trente-cinq|خمسة و تلاتين;Tlt mya|Trois cents|تلت مية;Khems mya|Cinq cents|خمس مية;Alfayn|Deux mille|ألفين;Melyoun|Million|مليون",
+"Jours et mois":"Nhar|Jour|نهار;Chher|Mois|شهر;3am|Année|عام;Wikand|Week-end|ويكاند;Simana jaya|La semaine prochaine|السيمانة الجاية;3am lli fat|L’an dernier|العام اللي فات",
+"Temps et météo":"Sa3a|Heure|ساعة;D9i9a|Minute|دقيقة;Ch7al f sa3a?|Quelle heure est-il ?|شحال ف الساعة؟;L3chiya|Après-midi, soir|العشية;Dbaba|Brouillard|ضبابة;Ra3d|Tonnerre|رعد;Ber9|Éclair|برق;9ouss 9ouza7|Arc-en-ciel|قوس قزح"
+};
+G.forEach(g=>{if(MORE6[g[0]])g[3].push(...MORE6[g[0]].split(";").map(s=>s.split("|")))});
+const MORE7={
+"En ville":"Feran dyal l7ouma|Four du quartier|فران ديال الحومة;Sima|Cinéma|سينما;Mathaf|Musée|متحف;Mektaba|Bibliothèque, librairie|مكتبة;Baladiya|Mairie|بلدية;Komisariya|Commissariat|كوميسارية;Qentra|Pont|قنطرة;Sa7a kbira|Grande place|ساحة كبيرة;Qissariya|Galerie marchande|قيسارية;Mdina l9dima|Vieille ville|المدينة القديمة;Sour|Muraille|سور;Derb|Ruelle|درب",
+"Véhicules":"Koudron|Route goudronnée|كودرون;Fitis|Vitesse|فيتيس;Klaxon|Klaxon|كلاكصون;Kaska|Casque|كاسكة;Smta dyal siya9a|Ceinture de sécurité|السمطة ديال السياقة;W9ef hna|Arrête-toi ici|وقف هنا",
+"Voyage":"Bghit nmchi l…|Je veux aller à…|بغيت نمشي ل;Fin kayn taxi?|Où y a-t-il un taxi ?|فين كاين طاكسي؟;Ch7al b3id?|C’est à quelle distance ?|شحال بعيد؟;Imta kaykhrej?|À quelle heure part-il ?|إمتى كيخرج؟;Weslna|Nous sommes arrivés|وصلنا;Tri9 salama|Bonne route|طريق السلامة",
+"Métiers":"Moul l7anout|Épicier|مول الحانوت;Kherraz|Cordonnier|خراز;Sa7afi|Journaliste|صحافي;Tabbakh|Cuisinier|طباخ;3essas|Gardien|عساس;Jerdi|Jardinier|جردي;7emmal|Porteur|حمال;Dellal|Crïeur aux enchères|دلال",
+"Travail et bureau":"Khddam daba|Je travaille en ce moment|خدام دابا;Kanqelleb 3la khedma|Je cherche du travail|كنقلب على خدمة;3endi ijtima3|J’ai une réunion|عندي اجتماع"
+};
+G.forEach(g=>{if(MORE7[g[0]])g[3].push(...MORE7[g[0]].split(";").map(s=>s.split("|")))});
+const MORE8={
+"Animaux":"Ferrouja|Poule|فروجة;Bibi|Dindon|بيبي;Bett|Canard|بط;7mama|Pigeon|حمامة;Fekroun|Tortue|فكرون;Jrana|Grenouille|جرانة;Dib|Chacal, loup|ديب;Nemmer|Tigre|نمر;9enfoud|Hérisson|قنفود;Nemla|Fourmi|نملة;Fertettou|Papillon|فرططو;3egreb|Scorpion|عقرب",
+"Nature":"Jder|Racine|جدر;Werqa khedra|Feuille verte|ورقة خضرا;3in dyal lma|Source d’eau|عين ديال الما;Kehf|Grotte|كهف;Jazira|Île|جزيرة;Chmicha|Petit soleil|شميشة",
+"Sport":"Kanjri|Je cours|كنجري;Kan3oum|Je nage|كنعوم;Tennis|Tennis|تينيس;Basket|Basket|باسكيط;Fayez|Gagnant|فايز;Medalya|Médaille|ميدالية",
+"Art et couleurs":"Loun mfto7|Couleur claire|لون مفتوح;Loun ghame9|Couleur foncée|لون غامق;Gebs|Plâtre sculpté|كبص;3er3ar|Bois de thuya|عرعار;Khzef|Céramique|خزف",
+"Fêtes et traditions":"3ammariya|Palanquin de la mariée|عمارية;Neggafa|Habilleuse de la mariée|نكافة;Zghrouta|Youyou|زغروتة;3id mubarak|Bonne fête de l’Aïd|عيد مبارك;S7our|Repas avant le jeûne|سحور;Fdour remdan|Rupture du jeûne|فطور رمضان",
+"Jeux et jouets":"Yallah nl3bou|Allons jouer|يالله نلعبو;3awd merra|Encore une fois|عاود مرة;Trombia|Toupie|طرومبية",
+"Mer et plage":"Ka n3oum mezyan|Je nage bien|كنعوم مزيان;Sdef|Coquillages|صدف"
+};
+G.forEach(g=>{if(MORE8[g[0]])g[3].push(...MORE8[g[0]].split(";").map(s=>s.split("|")))});
 /* ===== Utilitaires ===== */
 const R=["Curieux","Débutant","Apprenti","Explorateur","Débrouillard","Bavard","Connaisseur","Expert","Maître","Légende"],
       C=["🍬","⭐","🌹","🥿","🫖","🏮","🐪","🍲","💎","👑"];
@@ -211,22 +267,36 @@ function toast(t){
 /* ===== Audio : voix enregistrée (IndexedDB « yallah », conservée) ou synthèse arabe ===== */
 let gen=0,rec=null,mem={};
 const DB=new Promise(r=>{try{const q=indexedDB.open("yallah",1);q.onupgradeneeded=()=>q.result.createObjectStore("a");q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+/* ===== Voix : fichiers partagés dans le dossier « voix » du dépôt, enregistrements locaux ===== */
+const slug=k=>k.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"");
+const shareUrl=k=>"voix/"+slug(k)+".webm";
+function playUrl(url){return new Promise(res=>{const a=new Audio(url);a.onended=()=>res(true);a.onerror=()=>res(false);a.play().catch(()=>res(false))})}
+const idbReq=(d,mode,fn)=>new Promise((res,rej)=>{const t=d.transaction("a",mode),q=fn(t.objectStore("a"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 async function store(k,v){
   const d=await DB;
-  if(v)mem[k]=v;
-  if(!d)return mem[k];
-  return new Promise(r=>{
-    const s=d.transaction("a",v?"readwrite":"readonly").objectStore("a"),q=v?s.put(v,k):s.get(k);
-    q.onsuccess=()=>r(v||q.result);q.onerror=()=>r(mem[k]);
-  });
+  if(v){mem[k]=v;if(d)idbReq(d,"readwrite",s=>s.put(v,k)).catch(()=>{});return v}
+  if(mem[k])return mem[k];
+  if(d){const b=await idbReq(d,"readonly",s=>s.get(k)).catch(()=>undefined);if(b){mem[k]=b;return b}}
+  return undefined;
 }
 async function forget(k){
   delete mem[k];
   const d=await DB;
-  if(!d)return;
-  await new Promise(r=>{const q=d.transaction("a","readwrite").objectStore("a").delete(k);q.onsuccess=q.onerror=()=>r()});
+  if(d)await idbReq(d,"readwrite",s=>s.delete(k)).catch(()=>{});
 }
+async function exportVoices(){
+  let n=0;
+  for(const g of G)for(const w of g[3]){
+    const b=await store(w[0]);if(!b)continue;
+    const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(b),download:slug(w[0])+".webm"});
+    document.body.append(a);a.click();a.remove();n++;
+    await new Promise(r=>setTimeout(r,300));
+  }
+  toast(n?n+" voix exportées : mets-les dans le dossier voix du dépôt":"Aucune voix à exporter");
+}
+
 async function say(w){
+  if(await playUrl(shareUrl(w[0])))return;
   const b=await store(w[0]);
   if(b){new Audio(URL.createObjectURL(b)).play().catch(()=>{});return}
   const sy=window.speechSynthesis;
@@ -275,7 +345,17 @@ const FAM=[
  ["🚕 Ville et voyage",["En ville","Véhicules","Voyage","Métiers","Travail et bureau"]],
  ["🌳 Nature et animaux",["Animaux","Nature","Campagne","Mer et plage"]],
  ["🎨 Loisirs et culture",["Sport","Musique","Art et couleurs","Fêtes et traditions","Jeux et jouets"]],
- ["🕌 Religion et valeurs",["Mots religieux"]]
+ ["🕌 Religion et valeurs",["Mots religieux"]],
+ ["🍽️ Cuisine marocaine",["Plats marocains","Boissons","Fruits et légumes"]],
+ ["💍 Vie et grammaire",["Mariage et cérémonies","Pronoms et petits mots","Oiseaux et insectes"]],
+ ["🥐 Pâtisseries et fêtes",["Pâtisseries et pains","Anniversaires et fêtes"]],
+ ["🏦 Vie pratique",["Vie pratique","Soins et beauté","Meubles et bricolage"]],
+ ["🗺️ Géographie et climat",["Villes et régions","Montagne et plantes","Vents et climat"]],
+ ["🧠 Émotions, grammaire et école",["Sentiments profonds","Grammaire essentielle","Matières scolaires"]],
+ ["🙋 Se présenter et logement",["Se présenter","Logement et immobilier","Administration et services publics","Vacances et loisirs"]],
+ ["✏️ Grammaire avancée",["Verbes au passé et au futur","Pronoms possessifs"]],
+ ["🎶 Culture et sport",["Instruments et danses","Sport avancé","Monuments du Maroc","Cinéma et spectacles"]],
+ ["📱 Tech et cuisine moderne",["Internet et réseaux sociaux","Électroménager et ustensiles","Poissons et fruits de mer"]]
 ].map(([name,names])=>[name,names.map(n=>G.findIndex(g=>g[0]==n)).filter(i=>i>=0)]);
 
 const family=([name,ids],f)=>`<details data-f="${f}" ${S.open==f?"open":""}><summary>${name}<small>${ids.reduce((a,i)=>a+S.done[i],0)} / ${ids.length*10} niveaux</small></summary><div class="tiles">${ids.map((i,k)=>`<button style="animation-delay:${k*60}ms;background:${G[i][2]}" class="g" data-i="${i}" aria-label="${esc(G[i][0])} : ${S.done[i]} niveaux sur 10" ${!S.free&&k&&S.done[ids[k-1]]<10?"disabled":""}><span class="ico" aria-hidden="true">${G[i][1]}</span>${esc(G[i][0])}<progress max="10" value="${S.done[i]}"></progress></button>`).join("")}</div></details>`;
@@ -493,7 +573,7 @@ function winReview(err,len){
 function studio(i){
   const W=G[i][3];
   draw(`<button id="back"></button><h1>Mon studio</h1>
-   <p>Enregistre ta voix sur chaque mot ou importe un fichier audio. Le son reste dans ce navigateur, rien n’est envoyé.</p>
+   <p>Enregistre ta voix sur chaque mot. Ensuite, exporte-les et mets les fichiers dans le dossier <b>voix</b> du dépôt pour que tout le monde les entende.</p><button class="w" id="exp">⬇️ Exporter mes voix</button>
    <div class="grid">${G.map((g,j)=>`<button data-g="${j}" aria-label="${esc(g[0])}" ${i==j?"disabled":""}>${g[1]}</button>`).join("")}</div>
    <h2>${G[i][1]} ${esc(G[i][0])}</h2>
    ${W.map((w,j)=>`<div class="card"><b>${esc(w[0])}</b> : ${esc(w[1])}<br>
@@ -509,6 +589,7 @@ function studio(i){
   $$("[data-g]").forEach(b=>b.onclick=()=>studio(+b.dataset.g));
   $$("[data-p]").forEach(b=>b.onclick=()=>say(W[b.dataset.p]));
   $$("[data-d]").forEach(b=>b.onclick=async()=>{const j=b.dataset.d;await forget(W[j][0]);show(j,false);note(j,"Voix supprimée")});
+  $("#exp").onclick=exportVoices;
   $$("[data-f]").forEach(f=>f.onchange=async()=>{
     if(!f.files[0])return;
     await store(W[f.dataset.f][0],f.files[0]);
