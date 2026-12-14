@@ -349,6 +349,7 @@ function finish(o){
    <button class="w" id="n">${o.btn}</button><button class="w" id="back"></button>`);
   if(o.ok){confetti(["🎉","⭐","🌸","✨",o.emoji||"🎁"]);beep("ok");const big=$(".big");if(big)boom(big,"Bravo !")}
   setBack(o.back);
+  encourage(o.ok?"ok":"no");
   $("#n").onclick=o.next;
 }
 
@@ -540,12 +541,12 @@ function listen(ws,pool,onBack,onEnd){
       if(b.disabled)return;
       if(wid(o[+b.dataset.j])!=wid(w)){
         miss.v=true;mark(w,false);
-        b.disabled=true;beep("no");buzz(60);encourage("no");
+        b.disabled=true;beep("no");buzz(60);weeh("no");
         b.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300});
         return;
       }
       if(!miss.v)mark(w,true);
-      boom(b,"Bravo !");beep("ok");buzz(20);encourage("ok");
+      boom(b,"Bravo !");beep("ok");buzz(20);weeh("ok");
       $$(".opt").forEach(x=>x.disabled=true);
       const g=gen;
       setTimeout(()=>{if(g!=gen)return;++k<ws.length?turn():onEnd(0,ws.length)},1000);
@@ -670,11 +671,26 @@ function showPron(r){
   else if(r.score>=PRON.minScore){msg="Presque ! Fais attention à "+r.part+".";kind="no"}
   else{msg="Écoute encore la voix de référence, puis réessaie.";kind="no"}
   el.innerHTML=`<b>Ressemblance : ${r.score}/100</b><br>${msg}<br><small>Indication par rapport à la voix de référence, pas un jugement.</small>`;
-  encourage(kind);
+  weeh(kind);
 }
 
 /* ===== Effets : explosion, son, vibration ===== */
 let ac=null;
+/* « weeeh » synthétisé : glissando court, pas de voix */
+function weeh(kind){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime,d=0.7;
+    const up=kind==="ok";
+    o.type="triangle";
+    o.frequency.setValueAtTime(up?300:520,t);
+    o.frequency.exponentialRampToValueAtTime(up?900:220,t+d);
+    g.gain.setValueAtTime(0.0001,t);
+    g.gain.exponentialRampToValueAtTime(0.2,t+0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d);
+  }catch(e){}
+}
 function beep(kind){
   try{
     ac=ac||new (window.AudioContext||window.webkitAudioContext)();
@@ -720,14 +736,14 @@ function catcher(ws,pool,rain,onBack,onEnd){
       if(wid(o[j])!=wid(w)){
         err++;miss.v=true;combo=0;mark(w,false);
         b.style.background="var(--no)";b.disabled=true;
-        beep("no");buzz(60);encourage("no");
+        beep("no");buzz(60);weeh("no");
         b.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300});
         $(".arena").animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:250});
         return;
       }
       if(!miss.v){mark(w,true);combo++}
       boom(b,["Bravo !","Mzyan !","Tbarkellah !","Zwine !"][k%4]);
-      beep("ok");buzz(20);encourage("ok");
+      beep("ok");buzz(20);weeh("ok");
       b.style.visibility="hidden";
       $$(".fly").forEach(x=>x.onclick=null);
       say(w);
@@ -758,9 +774,9 @@ function memory(ws,pool,onBack,onEnd){
     if(ok){
       say(c.w);mark(c.w,true);
       const ec=["#4fd8b0","#ffc43d","#9badff"];
-      boom(a.b,"Bravo !",ec);boom(b,"",ec);beep("ok");buzz(20);encourage("ok");
+      boom(a.b,"Bravo !",ec);boom(b,"",ec);beep("ok");buzz(20);weeh("ok");
     }else{
-      err++;mark(a.c.w,false);mark(c.w,false);beep("no");buzz(60);encourage("no");
+      err++;mark(a.c.w,false);mark(c.w,false);beep("no");buzz(60);weeh("no");
       $(".mem").animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:250});
     }
     setTimeout(()=>{
