@@ -59,6 +59,9 @@ summary small{display:block;font-size:14px;font-weight:500}
 .pop{position:fixed;font-weight:800;font-size:28px;color:#fff;text-shadow:0 3px 0 #0005;pointer-events:none;z-index:51;white-space:nowrap;animation:popup 1s ease-out forwards}
 @keyframes popup{0%{transform:translate(-50%,0) scale(.4);opacity:0}30%{transform:translate(-50%,-10px) scale(1.2);opacity:1}100%{transform:translate(-50%,-60px) scale(1);opacity:0}}
 .combo{position:absolute;top:8px;right:10px;background:#ffc43d;color:#14263d;border-radius:99px;padding:4px 10px;font-weight:800;z-index:5}
+.listen{display:grid;gap:10px;margin:12px 0}
+.opt{font-size:20px;min-height:58px;text-align:center}
+button.inline{padding:2px 12px;font-size:22px;margin-left:6px}
 @keyframes pop{from{transform:scale(0) rotate(-40deg)}}
 @keyframes float{to{transform:translateY(-22px)}}
 @keyframes fall{from{top:-80px}to{top:340px}}
@@ -286,9 +289,10 @@ async function forget(k){
 }
 async function exportVoices(){
   let n=0;
-  for(const g of G)for(const w of g[3]){
-    const b=await store(w[0]);if(!b)continue;
-    const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(b),download:slug(w[0])+".webm"});
+  const keys=[...G.flatMap(g=>g[3].map(w=>w[0])),...encKeys().map(x=>x.key)];
+  for(const key of keys){
+    const b=await store(key);if(!b)continue;
+    const a=Object.assign(document.createElement("a"),{href:URL.createObjectURL(b),download:slug(key)+".webm"});
     document.body.append(a);a.click();a.remove();n++;
     await new Promise(r=>setTimeout(r,300));
   }
@@ -424,9 +428,26 @@ function learn(i,n,ws,k){
     <div class="word">${esc(w[0])}</div><h2 lang="ar" dir="rtl">${esc(w[2])}</h2><h2>${esc(w[1])}</h2></div>
    <p class="meter">${k+1} / ${ws.length}</p>
    <button class="w" id="s">🔊 Écouter</button>
+   <div class="row"><button class="w" id="rec">🎙️ Répète</button><button class="w" id="mine">▶ Ma voix</button></div>
+   <div id="pron" role="status" class="card"></div>
    <button class="w" id="n">${k<ws.length-1?"Mot suivant":"Jouer"}</button>`);
   setBack(()=>group(i));
+  say(w);
   $("#s").onclick=()=>say(w);
+  $("#rec").onclick=recordBtn($("#rec"),"mine:"+w[0],t=>toast(t),async blob=>{
+    const el=$("#pron");
+    if(el)el.textContent="Analyse en cours…";
+    try{
+      const ref=await refBlobFor(w[0]);
+      if(!ref){if(el)el.textContent="Pas encore de voix de référence pour ce mot.";return}
+      showPron(await comparePron(ref,blob));
+    }catch(e){if(el)el.textContent="Analyse impossible : essaie d’enregistrer à nouveau."}
+  });
+  $("#mine").onclick=async()=>{
+    const m=await store("mine:"+w[0]);
+    if(m)new Audio(URL.createObjectURL(m)).play().catch(()=>{});
+    else toast("Répète d’abord le mot avec 🎙️");
+  };
   $("#n").onclick=()=>k<ws.length-1
     ?learn(i,n,ws,k+1)
     :play(i,n,uniq(mix(G[i][3].slice(0,(n+1)*Math.ceil(G[i][3].length/10))).slice(0,6).concat(ws)));
@@ -434,7 +455,208 @@ function learn(i,n,ws,k){
 
 function play(i,n,ws){
   const pool=G[i][3],onBack=()=>group(i),onEnd=(e,l)=>win(i,n,e,l);
-  n%3==1?memory(mix(ws).slice(0,6),pool,onBack,onEnd):catcher(mix(ws),pool,n%3==2,onBack,onEnd);
+  const m=n%4;
+  if(m==0)catcher(mix(ws),pool,false,onBack,onEnd);
+  else if(m==1)memory(mix(ws).slice(0,6),pool,onBack,()=>win(i,n,0,6));
+  else if(m==2)catcher(mix(ws),pool,true,onBack,onEnd);
+  else listen(mix(ws).slice(0,6),pool,onBack,onEnd);
+}
+
+/* ===== Encouragements (phrases en darija, enregistrables) ===== */
+const ENC={
+ ok:[["Mzyan bezzaf!","Très bien !","مزيان بزاف!"],["Wa3r!","Super !","وعر!"],["Tbarkellah 3lik!","Bravo à toi !","تبارك الله عليك!"],["Zwin!","Beau !","زوين!"],["Lah ykhellik!","Que Dieu te garde !","الله يخليك!"]],
+ no:[["Ma bas, 3awed!","Pas grave, réessaie !","ما باس، عاود!"],["Bchwiya bchwiya!","Doucement, doucement !","بشوية بشوية!"],["Ghadi tqeddeha!","Tu vas y arriver !","غادي تقدّاها!"],["Ma tkhafch!","N’aie pas peur !","ما تخافش!"],["Hawel mra okhra!","Essaie encore une fois !","حاول مرة أخرى!"]]
+};
+const encKeys=()=>Object.entries(ENC).flatMap(([kind,l])=>l.map((x,idx)=>({key:`enc-${kind}-${idx+1}`,kind,x})));
+async function playKey(key){
+  if(await playUrl("voix/"+slug(key)+".webm"))return true;
+  const b=await store(key);
+  if(b){new Audio(URL.createObjectURL(b)).play().catch(()=>{});return true}
+  return false;
+}
+async function encourage(kind){
+  const list=ENC[kind],idx=Math.floor(Math.random()*list.length);
+  if(!await playKey(`enc-${kind}-${idx+1}`))toast(list[idx][0]+" · "+list[idx][1]);
+}
+function recordBtn(b,key,note,done){
+  const idle=b.textContent;
+  return async()=>{
+    if(rec&&rec.state=="recording"){rec.stop();return}
+    const g=gen;
+    try{
+      const s=await navigator.mediaDevices.getUserMedia({audio:true});
+      if(g!=gen){s.getTracks().forEach(t=>t.stop());return}
+      const parts=[],r=rec=new MediaRecorder(s);
+      r.ondataavailable=e=>parts.push(e.data);
+      r.onstop=async()=>{s.getTracks().forEach(t=>t.stop());b.textContent=idle;const blob=new Blob(parts,{type:r.mimeType});await store(key,blob);note("Enregistré ✅");if(done)done(blob)};
+      r.start();b.textContent="⏹️";note("Parle, puis touche ⏹️");
+    }catch(e){note("Micro indisponible ici : utilise Chrome ou Edge.")}
+  };
+}
+function studioEnc(){
+  const items=encKeys();
+  draw(`<button id="back"></button><h1>🎉 Encouragements</h1>
+   <p>Enregistre ces phrases. Elles seront dites au hasard quand on réussit ou qu’on se trompe.</p>
+   <button class="w" id="exp">⬇️ Exporter mes voix</button>
+   ${items.map((it,j)=>`<div class="card"><b>${esc(it.x[0])}</b> : ${esc(it.x[1])}<br>
+    <button data-r="${j}" aria-label="Enregistrer ${esc(it.x[0])}">🎙️</button>
+    <button data-p="${j}" aria-label="Écouter ${esc(it.x[0])}">🔊</button>
+    <div id="m${j}" role="status"></div></div>`).join("")}`);
+  setBack(home);
+  $("#exp").onclick=exportVoices;
+  $$("[data-p]").forEach(b=>b.onclick=()=>playKey(items[b.dataset.p].key));
+  $$("[data-r]").forEach(b=>{const j=b.dataset.r;b.onclick=recordBtn(b,items[j].key,t=>{const e=$("#m"+j);if(e)e.textContent=t})});
+}
+
+/* ===== Jeu « Écoute et choisis » ===== */
+function listen(ws,pool,onBack,onEnd){
+  let k=0;
+  const turn=()=>{
+    const w=ws[k],miss={v:false};
+    const o=mix([w,...mix(pool.filter(x=>wid(x)!=wid(w))).slice(0,2)]);
+    draw(`<button id="back"></button>
+     <h2>Écoute et choisis le sens</h2>
+     <div class="card"><div class="big" aria-hidden="true">🔊</div><button class="w" id="play">🔊 Réécouter</button></div>
+     <div class="listen">${o.map((x,j)=>`<button class="opt" data-j="${j}">${esc(x[1])}</button>`).join("")}</div>
+     <p class="meter">${k+1} / ${ws.length}</p>`);
+    setBack(onBack);
+    say(w);
+    $("#play").onclick=()=>say(w);
+    $$(".opt").forEach(b=>b.onclick=()=>{
+      if(b.disabled)return;
+      if(wid(o[+b.dataset.j])!=wid(w)){
+        miss.v=true;mark(w,false);
+        b.disabled=true;beep("no");buzz(60);encourage("no");
+        b.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300});
+        return;
+      }
+      if(!miss.v)mark(w,true);
+      boom(b,"Bravo !");beep("ok");buzz(20);encourage("ok");
+      $$(".opt").forEach(x=>x.disabled=true);
+      const g=gen;
+      setTimeout(()=>{if(g!=gen)return;++k<ws.length?turn():onEnd(0,ws.length)},1000);
+    });
+  };
+  turn();
+}
+
+/* ===== Comparaison de prononciation : MFCC + DTW ===== */
+const PRON={sr:16000,fl:400,hop:160,nfft:512,nmel:26,ncep:13,minScore:55,okScore:80};
+function fftInPlace(re,im){
+  const n=re.length;
+  for(let i=1,j=0;i<n;i++){let bit=n>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]]}}
+  for(let len=2;len<=n;len<<=1){
+    const ang=-2*Math.PI/len,wr=Math.cos(ang),wi=Math.sin(ang);
+    for(let i=0;i<n;i+=len){
+      let cr=1,ci=0;
+      for(let j=0;j<len/2;j++){
+        const a=i+j,b=a+len/2;
+        const xr=re[b]*cr-im[b]*ci,xi=re[b]*ci+im[b]*cr;
+        re[b]=re[a]-xr;im[b]=im[a]-xi;re[a]+=xr;im[a]+=xi;
+        const t=cr*wr-ci*wi;ci=cr*wi+ci*wr;cr=t;
+      }
+    }
+  }
+}
+function melFilters(){
+  const {nmel,nfft,sr}=PRON;
+  const hz2m=f=>2595*Math.log10(1+f/700),m2hz=m=>700*(10**(m/2595)-1);
+  const lo=hz2m(80),hi=hz2m(sr/2),pts=[];
+  for(let i=0;i<nmel+2;i++)pts.push(m2hz(lo+(hi-lo)*i/(nmel+1)));
+  const bins=pts.map(f=>Math.floor((nfft+1)*f/sr));
+  const F=[];
+  for(let m=1;m<=nmel;m++){
+    const f=new Float64Array(nfft/2+1);
+    for(let k=bins[m-1];k<bins[m];k++)f[k]=(k-bins[m-1])/((bins[m]-bins[m-1])||1);
+    for(let k=bins[m];k<=bins[m+1];k++)f[k]=(bins[m+1]-k)/((bins[m+1]-bins[m])||1);
+    F.push(f);
+  }
+  return F;
+}
+function trimSilence(x){
+  const hop=160,e=[];
+  for(let s=0;s+hop<=x.length;s+=hop){let a=0;for(let i=0;i<hop;i++)a+=x[s+i]*x[s+i];e.push(Math.sqrt(a/hop))}
+  const mx=Math.max(...e,1e-9),th=mx*0.1;
+  let a=0,b=e.length-1;
+  while(a<b&&e[a]<th)a++;
+  while(b>a&&e[b]<th)b--;
+  return x.slice(a*hop,(b+1)*hop);
+}
+function mfcc(x){
+  const {fl,hop,nfft,nmel,ncep}=PRON;
+  const fb=melFilters(),out=[];
+  for(let s=0;s+fl<=x.length;s+=hop){
+    const re=new Float64Array(nfft),im=new Float64Array(nfft);
+    for(let i=0;i<fl;i++)re[i]=x[s+i]*(0.54-0.46*Math.cos(2*Math.PI*i/(fl-1)));
+    fftInPlace(re,im);
+    const pow=new Float64Array(nfft/2+1);
+    for(let k=0;k<=nfft/2;k++)pow[k]=re[k]*re[k]+im[k]*im[k];
+    const mel=fb.map(f=>{let e=0;for(let k=0;k<f.length;k++)e+=f[k]*pow[k];return Math.log(e+1e-10)});
+    const c=[];
+    for(let q=0;q<ncep;q++){let acc=0;for(let m=0;m<nmel;m++)acc+=mel[m]*Math.cos(Math.PI*q*(m+0.5)/nmel);c.push(acc)}
+    out.push(c);
+  }
+  return out;
+}
+function normalize(F){
+  if(!F.length)return F;
+  const d=F[0].length,mu=new Array(d).fill(0),sd=new Array(d).fill(0);
+  F.forEach(f=>f.forEach((v,i)=>mu[i]+=v/F.length));
+  F.forEach(f=>f.forEach((v,i)=>sd[i]+=(v-mu[i])**2/F.length));
+  return F.map(f=>f.map((v,i)=>(v-mu[i])/(Math.sqrt(sd[i])||1)));
+}
+const frameDist=(a,b)=>{let s=0;for(let k=0;k<a.length;k++){const d=a[k]-b[k];s+=d*d}return Math.sqrt(s)};
+function dtw(A,B){
+  const n=A.length,m=B.length;
+  const D=Array.from({length:n+1},()=>new Float64Array(m+1).fill(Infinity));
+  D[0][0]=0;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)
+    D[i][j]=frameDist(A[i-1],B[j-1])+Math.min(D[i-1][j],D[i][j-1],D[i-1][j-1]);
+  const path=[];let i=n,j=m;
+  while(i>0&&j>0){
+    path.push([i-1,j-1]);
+    const d=D[i-1][j-1],u=D[i-1][j],l=D[i][j-1];
+    if(d<=u&&d<=l){i--;j--}else if(u<=l)i--;else j--;
+  }
+  return {cost:D[n][m]/(n+m),path:path.reverse()};
+}
+/* Compare deux signaux (tableaux de nombres, 16 kHz). Renvoie un score 0-100 et la partie la moins proche. */
+function scoreSignals(ref,mine){
+  const A=normalize(mfcc(trimSilence(ref))),B=normalize(mfcc(trimSilence(mine)));
+  if(A.length<3||B.length<3)return {score:0,part:null,partCosts:[0,0,0]};
+  const {cost,path}=dtw(A,B);
+  const third=Math.ceil(A.length/3),sum=[0,0,0],cnt=[0,0,0];
+  path.forEach(([i,j])=>{const t=Math.min(2,Math.floor(i/third));sum[t]+=frameDist(A[i],B[j]);cnt[t]++});
+  const partCosts=sum.map((s,t)=>cnt[t]?s/cnt[t]:0);
+  const score=Math.round(Math.max(0,Math.min(100,100-(cost-0.4)*60)));
+  const worst=partCosts.indexOf(Math.max(...partCosts));
+  const names=["le début du mot","le milieu du mot","la fin du mot"];
+  return {score,part:names[worst],partCosts};
+}
+
+async function toPcm16k(blob){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const buf=await ctx.decodeAudioData(await blob.arrayBuffer());
+  ctx.close&&ctx.close();
+  const off=new OfflineAudioContext(1,Math.ceil(buf.duration*PRON.sr),PRON.sr);
+  const src=off.createBufferSource();src.buffer=buf;src.connect(off.destination);src.start();
+  return (await off.startRendering()).getChannelData(0);
+}
+async function comparePron(refBlob,myBlob){
+  return scoreSignals(await toPcm16k(refBlob),await toPcm16k(myBlob));
+}
+async function refBlobFor(k){
+  try{const r=await fetch(shareUrl(k));if(r.ok)return await r.blob()}catch(e){}
+  return (await store(k))||null;
+}
+function showPron(r){
+  const el=$("#pron");if(!el)return;
+  let msg,kind;
+  if(r.score>=PRON.okScore){msg="Très bien, ta prononciation ressemble beaucoup à la voix de référence ✅";kind="ok"}
+  else if(r.score>=PRON.minScore){msg="Presque ! Fais attention à "+r.part+".";kind="no"}
+  else{msg="Écoute encore la voix de référence, puis réessaie.";kind="no"}
+  el.innerHTML=`<b>Ressemblance : ${r.score}/100</b><br>${msg}<br><small>Indication par rapport à la voix de référence, pas un jugement.</small>`;
+  encourage(kind);
 }
 
 /* ===== Effets : explosion, son, vibration ===== */
@@ -474,22 +696,24 @@ function catcher(ws,pool,rain,onBack,onEnd){
     const w=ws[k],miss={v:false};
     const o=mix([w,...mix(pool.filter(x=>wid(x)!=wid(w))).slice(0,2)]);
     draw(`<button id="back"></button>
-     <h2>${rain?"Attrape le mot qui tombe":"Éclate la bonne bulle"} : « ${esc(w[1])} »</h2>
+     <h2>${rain?"Attrape le mot qui tombe":"Éclate la bonne bulle"} : <button class="inline" id="play" aria-label="Réécouter">🔊</button></h2>
      <div class="arena">${combo>1?`<div class="combo">🔥 x${combo}</div>`:""}${o.map((x,j)=>`<button class="fly ${rain?"rain":"bubble"}" style="left:${2+j*33}%;top:${90+(j%2)*80}px;background:${G[(k+j*3)%G.length][2]};animation-delay:${rain?-j*2.3:-j}s">${esc(x[0])}</button>`).join("")}</div>
      <p class="meter">${k+1} / ${ws.length}</p>`);
     setBack(onBack);
+    say(w);
+    $("#play").onclick=()=>say(w);
     $$(".fly").forEach((b,j)=>b.onclick=()=>{
       if(wid(o[j])!=wid(w)){
         err++;miss.v=true;combo=0;mark(w,false);
         b.style.background="var(--no)";b.disabled=true;
-        beep("no");buzz(60);
+        beep("no");buzz(60);encourage("no");
         b.animate([{transform:"translateX(0)"},{transform:"translateX(-8px)"},{transform:"translateX(8px)"},{transform:"translateX(0)"}],{duration:300});
         $(".arena").animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:250});
         return;
       }
       if(!miss.v){mark(w,true);combo++}
       boom(b,["Bravo !","Mzyan !","Tbarkellah !","Zwine !"][k%4]);
-      beep("ok");buzz(20);
+      beep("ok");buzz(20);encourage("ok");
       b.style.visibility="hidden";
       $$(".fly").forEach(x=>x.onclick=null);
       say(w);
@@ -502,9 +726,9 @@ function catcher(ws,pool,rain,onBack,onEnd){
 
 /* Jeu de mémoire (paires) */
 function memory(ws,pool,onBack,onEnd){
-  const cards=mix(ws.flatMap(w=>[{w,t:w[0]},{w,t:w[1]}]));
+  const cards=mix(ws.flatMap(w=>[{w,t:"🔊",audio:true},{w,t:w[1]}]));
   let first=null,found=0,err=0,lock=false;
-  draw(`<button id="back"></button><h2>Retrouve les paires darija et français</h2>
+  draw(`<button id="back"></button><h2>Écoute 🔊 et retrouve le sens</h2>
    <div class="grid mem">${cards.map((_,j)=>`<button aria-label="Carte ${j+1}">✦</button>`).join("")}</div>
    <p class="meter" id="mm">0 / ${ws.length} paires</p>`);
   setBack(onBack);
@@ -513,15 +737,16 @@ function memory(ws,pool,onBack,onEnd){
     if(lock||b.textContent!="✦")return;
     const c=cards[j];
     b.textContent=c.t;b.classList.add("open");
+    if(c.audio)say(c.w);
     if(!first){first={b,c};return}
     const a=first;first=null;lock=true;
     const ok=a.c.w===c.w;
     if(ok){
       say(c.w);mark(c.w,true);
       const ec=["#4fd8b0","#ffc43d","#9badff"];
-      boom(a.b,"Bravo !",ec);boom(b,"",ec);beep("ok");buzz(20);
+      boom(a.b,"Bravo !",ec);boom(b,"",ec);beep("ok");buzz(20);encourage("ok");
     }else{
-      err++;mark(a.c.w,false);mark(c.w,false);beep("no");buzz(60);
+      err++;mark(a.c.w,false);mark(c.w,false);beep("no");buzz(60);encourage("no");
       $(".mem").animate([{transform:"translateX(0)"},{transform:"translateX(-6px)"},{transform:"translateX(6px)"},{transform:"translateX(0)"}],{duration:250});
     }
     setTimeout(()=>{
@@ -574,6 +799,7 @@ function studio(i){
   const W=G[i][3];
   draw(`<button id="back"></button><h1>Mon studio</h1>
    <p>Enregistre ta voix sur chaque mot. Ensuite, exporte-les et mets les fichiers dans le dossier <b>voix</b> du dépôt pour que tout le monde les entende.</p><button class="w" id="exp">⬇️ Exporter mes voix</button>
+   <button class="w" id="encb">🎉 Enregistrer les encouragements</button>
    <div class="grid">${G.map((g,j)=>`<button data-g="${j}" aria-label="${esc(g[0])}" ${i==j?"disabled":""}>${g[1]}</button>`).join("")}</div>
    <h2>${G[i][1]} ${esc(G[i][0])}</h2>
    ${W.map((w,j)=>`<div class="card"><b>${esc(w[0])}</b> : ${esc(w[1])}<br>
@@ -590,6 +816,7 @@ function studio(i){
   $$("[data-p]").forEach(b=>b.onclick=()=>say(W[b.dataset.p]));
   $$("[data-d]").forEach(b=>b.onclick=async()=>{const j=b.dataset.d;await forget(W[j][0]);show(j,false);note(j,"Voix supprimée")});
   $("#exp").onclick=exportVoices;
+  $("#encb").onclick=studioEnc;
   $$("[data-f]").forEach(f=>f.onchange=async()=>{
     if(!f.files[0])return;
     await store(W[f.dataset.f][0],f.files[0]);
