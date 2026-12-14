@@ -273,7 +273,20 @@ const DB=new Promise(r=>{try{const q=indexedDB.open("yallah",1);q.onupgradeneede
 /* ===== Voix : fichiers partagés dans le dossier « voix » du dépôt, enregistrements locaux ===== */
 const slug=k=>k.normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-zA-Z0-9]+/g,"_").replace(/^_|_$/g,"");
 const shareUrl=k=>"voix/"+slug(k)+".webm";
-function playUrl(url){return new Promise(res=>{const a=new Audio(url);a.onended=()=>res(true);a.onerror=()=>res(false);a.play().catch(()=>res(false))})}
+/* Un seul son à la fois : un nouveau son arrête le précédent */
+let cur=null;
+function playAudio(a){
+  if(cur&&cur!==a){try{cur.pause()}catch(e){}}
+  cur=a;a.onended=()=>{if(cur===a)cur=null};
+  return a;
+}
+function playUrl(url){return new Promise(res=>{const a=playAudio(new Audio(url));a.addEventListener("error",()=>res(false));a.addEventListener("ended",()=>res(true));a.play().catch(()=>res(false))})}
+/* Attend que le son en cours soit fini */
+function waitIdle(){return new Promise(res=>{
+  if(!cur||cur.paused||cur.ended)return res();
+  cur.addEventListener("ended",()=>res(),{once:true});
+  cur.addEventListener("error",()=>res(),{once:true});
+})}
 const idbReq=(d,mode,fn)=>new Promise((res,rej)=>{const t=d.transaction("a",mode),q=fn(t.objectStore("a"));q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
 async function store(k,v){
   const d=await DB;
@@ -302,7 +315,7 @@ async function exportVoices(){
 async function say(w){
   if(await playUrl(shareUrl(w[0])))return;
   const b=await store(w[0]);
-  if(b){new Audio(URL.createObjectURL(b)).play().catch(()=>{});return}
+  if(b){playAudio(new Audio(URL.createObjectURL(b))).play().catch(()=>{});return}
   const sy=window.speechSynthesis;
   const v=sy&&sy.getVoices().find(v=>v.lang.startsWith("ar"));
   if(!v){toast("Pas de voix arabe sur cet appareil : enregistre la tienne dans le studio 🎙️");return}
@@ -445,7 +458,7 @@ function learn(i,n,ws,k){
   });
   $("#mine").onclick=async()=>{
     const m=await store("mine:"+w[0]);
-    if(m)new Audio(URL.createObjectURL(m)).play().catch(()=>{});
+    if(m)playAudio(new Audio(URL.createObjectURL(m))).play().catch(()=>{});
     else toast("Répète d’abord le mot avec 🎙️");
   };
   $("#n").onclick=()=>k<ws.length-1
@@ -471,10 +484,11 @@ const encKeys=()=>Object.entries(ENC).flatMap(([kind,l])=>l.map((x,idx)=>({key:`
 async function playKey(key){
   if(await playUrl("voix/"+slug(key)+".webm"))return true;
   const b=await store(key);
-  if(b){new Audio(URL.createObjectURL(b)).play().catch(()=>{});return true}
+  if(b){playAudio(new Audio(URL.createObjectURL(b))).play().catch(()=>{});return true}
   return false;
 }
 async function encourage(kind){
+  await waitIdle();
   const list=ENC[kind],idx=Math.floor(Math.random()*list.length);
   if(!await playKey(`enc-${kind}-${idx+1}`))toast(list[idx][0]+" · "+list[idx][1]);
 }
