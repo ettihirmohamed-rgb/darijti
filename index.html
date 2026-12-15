@@ -109,6 +109,14 @@ button.inline{padding:2px 12px;font-size:22px;margin-left:6px}
 .lion-wrap.spin img{animation:lionSpin .9s ease-in-out}
 @keyframes lionSpin{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
 @media(prefers-reduced-motion:reduce){.lion-wrap img{animation:none!important}}
+.phr-built{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:64px;border:3px dashed var(--ink);border-radius:14px;padding:10px;margin:12px 0}
+.phr-built span{font-size:22px;font-weight:700;background:#fff;color:#111;border:3px solid #111;border-radius:12px;padding:6px 12px;box-shadow:3px 3px 0 #111}
+.phr-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.phr-tile{font-size:20px;min-width:70px;color:#111;background:#fff;border:3px solid #111;box-shadow:3px 3px 0 #111;border-radius:12px}
+.phr-tile.used{opacity:.25;box-shadow:none}
+.phr-tile.shake{animation:phrShake .4s}
+@keyframes phrShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.phr-tile.shake{animation:none}}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Bangers&display=swap" rel="stylesheet">
 </head>
@@ -482,14 +490,79 @@ async function importProgress(e){
   }catch(err){toast("Fichier non reconnu")}
 }
 
+/* Phrases courtes (3 à 5 mots) par groupe : [darija, français] */
+const PHRASES={
+ "Salutations":[["salam labas ?","Bonjour, ça va ?"],["ana bkhir, shukran","Je vais bien, merci."],["smiti Sara","Je m'appelle Sara."],["bslama, nshufek ghda","Au revoir, à demain."]],
+ "Famille":[["hadi ommi","C'est ma mère."],["khoya dyali kbir","Mon frère est grand."],["hada abui","C'est mon père."]],
+ "À table":[["bghit atay","Je veux du thé."],["wash bghiti atay ?","Veux-tu du thé ?"],["lmakla zwina","Le repas est bon."]],
+ "Maison":[["dar dyali kbira","Ma maison est grande."],["l-bab hna","La porte est ici."],["kayn l-frigo f-lkuzina","Le frigo est dans la cuisine."]],
+ "Nombres":[["3ndi tlata","J'en ai trois."],["shhal taman ?","Combien ça coûte ?"]],
+ "Au souk":[["shhal l-kilo ?","Combien le kilo ?"],["ghali bzaf","C'est trop cher."],["3tini nos kilo","Donne-moi un demi-kilo."]],
+ "En ville":[["fin kayn l-bank ?","Où est la banque ?"],["dir lyemin","Tourne à droite."],["hna bzaf dyal nas","Il y a beaucoup de monde ici."]],
+ "Temps et météo":[["lyoum shemss","Aujourd'hui il y a du soleil."],["kayn lbard","Il fait froid."]],
+ "Verbes d’action":[["ana kanakol","Je mange."],["ana kanqra","Je lis."],["ana kanmshi","Je marche."]],
+ "Adjectifs":[["dak l-kelb kbir","Ce chien est grand."],["l-bent zwina","La fille est jolie."],["had l-kas skhun","Ce verre est chaud."]],
+ "Expressions utiles":[["wakha","D'accord."],["ma fhamtch","Je n'ai pas compris."],["wash katthdre frensawi ?","Parles-tu français ?"]],
+ "Politesse et bon comportement":[["3afak","S'il vous plaît."],["smeh liya","Excuse-moi."]],
+ "Au café et restaurant":[["bghit qahwa b-l-halib","Je veux un café au lait."],["l-hsab 3afak","L'addition, s'il vous plaît."]],
+ "Travail et bureau":[["ana kankhdem f-l-bureau","Je travaille au bureau."]]
+};
+/* Construis la phrase : mots mélangés à remettre dans l'ordre */
+function phrases(i){
+  const list=PHRASES[G[i][0]]||[];
+  let k=0;
+  const show=()=>{
+    if(k>=list.length){
+      draw(`<button id="back"></button><h1>💬 Bravo !</h1><p class="meter">${list.length} phrases courtes réussies</p>
+        <button class="w" id="again">🔁 Recommencer</button>`);
+      setBack(()=>group(i));
+      $("#again").onclick=()=>phrases(i);
+      return;
+    }
+    const [dar,fr]=list[k],toks=dar.split(" ");
+    const mix=toks.map((_,j)=>j).sort(()=>Math.random()-.5);
+    let pos=0;
+    draw(`<button id="back"></button><h1>💬 Construis la phrase</h1>
+      <p class="meter">${k+1} / ${list.length}</p>
+      <div class="card manga"><div class="big">${esc(fr)}</div><p>Remets les mots dans le bon ordre</p></div>
+      <div id="built" class="phr-built" aria-live="polite"></div>
+      <div id="tiles" class="phr-tiles">${mix.map(j=>`<button class="w phr-tile" data-j="${j}">${esc(toks[j])}</button>`).join("")}</div>
+      <p id="phrnote" role="status"></p>`);
+    setBack(()=>group(i));
+    $$(".phr-tile").forEach(b=>b.onclick=async()=>{
+      const j=+b.dataset.j;
+      if(j!==pos){
+        beep("no");
+        b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
+        $("#phrnote").textContent="Pas encore : regarde la phrase française.";
+        return;
+      }
+      pos++;
+      b.disabled=true;b.classList.add("used");
+      const sp=document.createElement("span");sp.textContent=toks[j];$("#built").append(sp);
+      $("#phrnote").textContent="";
+      if(pos===toks.length){
+        beep("ok");weeh("ok");
+        S.xp+=3;save();
+        const all=G.flatMap(g=>g[3]);
+        for(const t of toks){const w=all.find(x=>x[0]===t);if(w)await say(w)}
+        setTimeout(()=>{k++;show()},900);
+      }
+    });
+  };
+  show();
+}
+
 function group(i){
   draw(`<button id="back"></button><h1>${G[i][1]} ${esc(G[i][0])}</h1>
    <p class="meter">${S.done[i]} / 10 niveaux · ${G[i][3].length} mots</p>
    <div class="grid">${R.map((r,n)=>`<button data-n="${n}" aria-label="Niveau ${n+1} : ${r}" ${!S.free&&n>S.done[i]?"disabled":""}>${n<S.done[i]?C[n]:n+1}</button>`).join("")}</div>
+   ${PHRASES[G[i][0]]?`<button class="w" id="phr">💬 Phrases courtes</button>`:""}
    ${i==Z?`<button class="w" id="chat" ${S.free||S.done[Z]==10?"":"disabled"}>💬 Discussion libre en darija</button>`:""}`);
   setBack(home);
   $$("[data-n]").forEach(b=>b.onclick=()=>level(i,+b.dataset.n));
   if(i==Z)$("#chat").onclick=chat;
+  if($("#phr"))$("#phr").onclick=()=>phrases(i);
 }
 
 function level(i,n){
